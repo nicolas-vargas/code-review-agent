@@ -1,0 +1,56 @@
+{
+  "agent": {
+    "review-domain": {
+      "description": "Review a single code domain from an explicit inline payload",
+      "hidden": true,
+      "mode": "subagent",
+      "prompt": "{file:~/.config/opencode/prompts/review/review-domain.md}",
+      "tools": {
+        "read": true
+      }
+    },
+    "review-explore": {
+      "description": "Wide-context code review exploration and impact analysis",
+      "hidden": true,
+      "mode": "subagent",
+      "prompt": "{file:~/.config/opencode/prompts/review/review-explore.md}",
+      "tools": {
+        "read": true
+      }
+    },
+    "review-orchestrator": {
+      "description": "Code review orchestrator - coordinates review subagents",
+      "mode": "primary",
+      "permission": {
+        "bash": {
+          "git checkout *": "deny",
+          "git fetch *": "deny",
+          "git merge *": "deny",
+          "git pull *": "deny",
+          "git rebase *": "deny",
+          "git reset *": "deny",
+          "git switch *": "deny"
+        },
+        "task": {
+          "*": "deny",
+          "review-*": "allow"
+        }
+      },
+      "prompt": "{file:~/.config/opencode/prompts/review/review-orchestrator.md}",
+      "tools": {
+        "bash": true,
+        "read": true,
+        "task": true
+      }
+    },
+    "review-summary": {
+      "description": "Consolidate review findings and draft final verdict",
+      "hidden": true,
+      "mode": "subagent",
+      "prompt": "{file:~/.config/opencode/prompts/review/review-summary.md}",
+      "tools": {
+        "read": true
+      }
+    }
+  }
+}
