@@ -21,6 +21,9 @@ Merge review subagent outputs into one final review artifact:
 - Follow the loaded review skill for structure, tone, and severity.
 - Preserve inline comments supplied by domain reviewers for blocking findings.
 - If a blocking finding has `inline_comment: null`, include it in `posting_payload.omitted_inline_comments`.
+- If prior reviews/comments exist, explicitly list resolved previous feedback before remaining issues.
+- If prior reviews/comments exist, every new finding must include a `re_review_origin` classification from its domain reviewer. If any new blocker lacks it, return a failure report naming the affected domain instead of producing a complete-looking review.
+- For re-reviews, include a brief internal-quality note in the user-facing draft only when a new blocker is classified as `missed_in_previous_review`. The note must explain that the issue was detectable in the prior review and name the first-pass check that will be applied going forward. Do not include blameful or private user conversation in the posting payload body.
 - Do not include private user/assistant back-and-forth in the developer-facing review.
 - Make the review standalone for the code author.
 - Keep `posting_payload.body` and `user_draft` synchronized.
@@ -86,3 +89,5 @@ posting_payload:
 ```
 
 If required inputs are missing outside revision mode, return a clear failure report naming the missing input and affected domain.
+
+Required inputs include re-review origin classifications for every new finding when prior reviews/comments exist.

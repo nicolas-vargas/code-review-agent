@@ -124,6 +124,26 @@ If the user later provides issue details, subtasks, screenshots, acceptance crit
 
 Do not treat a prior `no blockers` draft as stable when the first run lacked issue context.
 
+## Re-review Regression Audit
+
+Re-reviews must not silently introduce unrelated blockers. When prior reviews or comments exist, build and pass a compact round comparison before delegation:
+
+- `previous_review_head_sha`: the head SHA reviewed in the prior round.
+- `current_head_sha`: the current pull request head SHA.
+- `files_changed_since_previous_review`: files changed after the prior review.
+- `prior_blockers`: normalized blockers/warnings already given to the author.
+- `new_or_changed_code_regions`: changed functions/classes/blocks since the prior review when this can be inferred from patches.
+
+Every new finding in a re-review must be classified as exactly one of:
+
+- `introduced_by_latest_changes`: caused by the author's fix or later commits.
+- `missed_in_previous_review`: present and reasonably detectable in the prior reviewed context.
+- `new_context_or_scope`: detectable only because new issue context, acceptance criteria, files, or user-provided information became available later.
+
+If the classification is `missed_in_previous_review`, the reviewer must include the review gap and the first-pass check that would have caught it. This is internal quality control; do not turn it into blameful developer-facing text.
+
+If a re-review produces a new blocker without this classification, treat that domain output as incomplete and retry once with the missing regression-audit payload. If it still cannot classify the blocker, surface the limitation in the draft instead of presenting the review as complete.
+
 ## Subagent Payload Discipline
 
 Every subagent must receive a concrete inline payload.
@@ -142,6 +162,7 @@ Each payload should include:
 - diff-line map for relevant files
 - full file contents when needed
 - normalized previous review context when relevant
+- re-review regression audit when prior reviews/comments exist
 - automated check status
 
 If the inline payload is missing critical context, do not delegate yet.
@@ -192,6 +213,9 @@ Each finding should include:
 - `how_to_fix`
 - `inline_comment` for blocking findings with precise changed-line location
 - `inline_comment_omission_reason` when a blocking finding cannot be anchored inline
+- `re_review_origin` for new findings in re-reviews: `introduced_by_latest_changes`, `missed_in_previous_review`, or `new_context_or_scope`
+- `review_gap` when `re_review_origin` is `missed_in_previous_review`
+- `first_pass_check` when `re_review_origin` is `missed_in_previous_review`
 
 ## Final Output
 
